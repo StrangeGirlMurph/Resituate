@@ -111,7 +111,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo the last GPS move</td></tr>
       </tbody>
     </table>
-    <p class="shortcut-note">An underlined letter marks its keyboard shortcut (for example <u>O</u>pen folder, <u>H</u>elp, La<u>y</u>ers or <u>C</u>rowdedness radius).</p>
+    <p class="shortcut-note">An underlined letter marks its keyboard shortcut (for example <u>O</u>pen folder or La<u>y</u>ers).</p>
 
     <h2>Browser support</h2>
     <p>
