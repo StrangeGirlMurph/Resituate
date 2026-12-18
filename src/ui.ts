@@ -43,10 +43,10 @@ export function createLanding(handlers: LandingHandlers): LandingView {
     </p>
 
     <div class="landing-actions">
-      <button id="open-folder" type="button" title="Choose a local folder. Subfolders are scanned recursively.">Open folder…</button>
+      <button id="open-folder" type="button" title="Choose a local folder. Subfolders are scanned recursively. (O)" aria-keyshortcuts="O"><u>O</u>pen folder…</button>
       <button id="open-images" type="button" title="Select individual JPEG files.">Open images…</button>
-      <button id="reconnect" type="button" title="Reconnect to the last folder and restore its files." hidden>Reconnect</button>
-      <button id="back-to-map" type="button" title="Return to the current map." hidden>Back to map</button>
+      <button id="reconnect" type="button" title="Reconnect to the last folder and restore its files. (R)" aria-keyshortcuts="R" hidden><u>R</u>econnect</button>
+      <button id="back-to-map" type="button" title="Return to the current map. (B)" aria-keyshortcuts="B" hidden><u>B</u>ack to map</button>
     </div>
 
     <h2>How to use</h2>
@@ -101,7 +101,6 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Switch between rectangle and lasso selection</td></tr>
         <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next image while previewing (follows the file names)</td></tr>
-        <tr><td><kbd>Y</kbd></td><td>Switch between the imagery options</td></tr>
         <tr><td><kbd>A</kbd></td><td>Start and finish an auxiliary line. Starting a new line clears the previous one</td></tr>
         <tr><td><kbd>S</kbd></td><td>Snap the selected markers orthogonally onto the auxiliary line</td></tr>
         <tr><td><kbd>L</kbd></td><td>Align the selected markers along a best-fit line, minimizing the RMSE from the points</td></tr>
@@ -111,6 +110,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo the last GPS move</td></tr>
       </tbody>
     </table>
+    <p class="shortcut-note">An underlined letter in a button is its keyboard shortcut (for example <u>O</u>pen folder, <u>H</u>elp or La<u>y</u>ers).</p>
 
     <h2>Browser support</h2>
     <p>
@@ -157,7 +157,15 @@ export function createLanding(handlers: LandingHandlers): LandingView {
     element,
     setStoredName(name?: string): void {
       reconnect.hidden = !name;
-      reconnect.textContent = name ? `Reconnect to ${name}` : 'Reconnect';
+      const shortcut = document.createElement('u');
+      shortcut.textContent = 'R';
+      reconnect.replaceChildren(
+        shortcut,
+        document.createTextNode(name ? `econnect to ${name}` : 'econnect'),
+      );
+      reconnect.title = name
+        ? `Reconnect to ${name} and restore its files. (R)`
+        : 'Reconnect to the last folder and restore its files. (R)';
     },
     setHasProject(value: boolean): void {
       back.hidden = !value;
@@ -183,12 +191,12 @@ export function createToolbar(handlers: ToolbarHandlers): ToolbarView {
   const element = document.createElement('div');
   element.className = 'toolbar';
   element.innerHTML = `
-    <button id="toolbar-folder" type="button" title="Choose a local folder. Subfolders are scanned recursively. Replaces the current project.">Open folder</button>
+    <button id="toolbar-folder" type="button" title="Choose a local folder. Subfolders are scanned recursively. Replaces the current project. (O)" aria-keyshortcuts="O"><u>O</u>pen folder</button>
     <button id="toolbar-images" type="button" title="Select individual JPEG files. Replaces the current project.">Open images</button>
-    <button id="toolbar-rescan" type="button" title="Re-read the source folder/files and refresh positions. Pending GPS writes are saved first.">Rescan</button>
+    <button id="toolbar-rescan" type="button" title="Re-read the source folder/files and refresh positions. Pending GPS writes are saved first. (R)" aria-keyshortcuts="R"><u>R</u>escan</button>
     <button id="toolbar-undo" type="button" title="Undo the last GPS move (Ctrl/Cmd+Z)" disabled>Undo</button>
     <button id="toolbar-redo" type="button" title="Redo the last undone GPS move (Ctrl/Cmd+Shift+Z or Ctrl+Y)" disabled>Redo</button>
-    <button id="toolbar-help" type="button" title="Show the help page, shortcuts, and metadata limitations.">Help</button>
+    <button id="toolbar-help" type="button" title="Show the help page, shortcuts, and metadata limitations. (H)" aria-keyshortcuts="H"><u>H</u>elp</button>
     <a class="toolbar-link" href="https://github.com/StrangeGirlMurph/Resituate/issues" target="_blank" rel="noopener noreferrer" title="Report an issue or request a feature.">Feedback</a>
   `;
 

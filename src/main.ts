@@ -899,6 +899,64 @@ document.addEventListener('keydown', (event) => {
     }
   }
 
+  if (
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'o'
+  ) {
+    event.preventDefault();
+    void openFolder();
+    return;
+  }
+
+  if (
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'h'
+  ) {
+    event.preventDefault();
+    showLanding();
+    return;
+  }
+
+  if (
+    mapViewEl.hidden &&
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'b'
+  ) {
+    if (project.photos.length > 0) {
+      event.preventDefault();
+      showMap();
+    }
+    return;
+  }
+
+  if (
+    mapViewEl.hidden &&
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'r'
+  ) {
+    if (storedHandle) {
+      event.preventDefault();
+      void reconnect();
+    }
+    return;
+  }
+
   if (mapViewEl.hidden) return;
 
   if (
@@ -951,6 +1009,19 @@ document.addEventListener('keydown', (event) => {
   ) {
     event.preventDefault();
     snapSelectionToLine();
+    return;
+  }
+
+  if (
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'r'
+  ) {
+    event.preventDefault();
+    void rescan();
     return;
   }
 

@@ -114,6 +114,12 @@ a {
   margin: 20px 0 8px;
 }
 
+.shortcut-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #444;
+}
+
 .landing table {
   width: 100%;
   border-collapse: collapse;
