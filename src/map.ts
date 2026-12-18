@@ -6,7 +6,11 @@ import {
   type LayerSwitcherControl,
 } from './basemaps';
 import { crowdColor, neighborCounts } from './density';
-import { nearestPointOnPolyline, type Point2D } from './geometry';
+import {
+  alignPointsToBestFitLine,
+  nearestPointOnPolyline,
+  type Point2D,
+} from './geometry';
 import type { Gps, Photo } from './types';
 import { clampLat, clampLon, PHOTO_DRAG_TYPE, sameGps } from './util';
 
@@ -26,6 +30,7 @@ export interface MapView {
   setAuxiliaryLine(points: Gps[]): void;
   setAuxiliaryPreview(point: Gps | null): void;
   projectToAuxiliaryLine(gps: Gps): Gps | null;
+  alignToBestFitLine(points: Gps[]): { aligned: Gps[]; line: Gps[] } | null;
 }
 
 const DEFAULT_CROWD_RADIUS = 3;
@@ -343,6 +348,11 @@ export function createMapView(container: HTMLElement): MapView {
     auxiliaryPreview.setLatLngs([last, L.latLng(point.lat, point.lon)]);
   }
 
+  function unprojectPoint(point: Point2D): Gps {
+    const latLng = map.unproject(L.point(point.x, point.y), PROJECTION_ZOOM);
+    return { lat: clampLat(latLng.lat), lon: clampLon(latLng.lng) };
+  }
+
   function projectToAuxiliaryLine(gps: Gps): Gps | null {
     if (auxiliaryProjected.length === 0) return null;
     const projected = map.project(L.latLng(gps.lat, gps.lon), PROJECTION_ZOOM);
@@ -351,8 +361,22 @@ export function createMapView(container: HTMLElement): MapView {
       auxiliaryProjected,
     );
     if (!nearest) return null;
-    const latLng = map.unproject(L.point(nearest.x, nearest.y), PROJECTION_ZOOM);
-    return { lat: clampLat(latLng.lat), lon: clampLon(latLng.lng) };
+    return unprojectPoint(nearest);
+  }
+
+  function alignToBestFitLine(
+    points: Gps[],
+  ): { aligned: Gps[]; line: Gps[] } | null {
+    const projected = points.map((gps) => {
+      const point = map.project(L.latLng(gps.lat, gps.lon), PROJECTION_ZOOM);
+      return { x: point.x, y: point.y };
+    });
+    const fit = alignPointsToBestFitLine(projected);
+    if (!fit) return null;
+    return {
+      aligned: fit.aligned.map(unprojectPoint),
+      line: [unprojectPoint(fit.start), unprojectPoint(fit.end)],
+    };
   }
 
   function setLineMode(active: boolean): void {
@@ -533,6 +557,7 @@ export function createMapView(container: HTMLElement): MapView {
     setAuxiliaryLine,
     setAuxiliaryPreview,
     projectToAuxiliaryLine,
+    alignToBestFitLine,
   };
 }
 

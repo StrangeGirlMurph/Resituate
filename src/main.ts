@@ -677,6 +677,52 @@ function snapSelectionToLine(): void {
   commitMove(snappedPhotos, before);
 }
 
+function alignSelectionToBestFitLine(): void {
+  if (mode !== 'select') return;
+
+  const photos = selectedPhotos(project).filter((photo) => photo.gps);
+  if (photos.length < 2) {
+    status.setHint('Select at least two geotagged markers to align.');
+    return;
+  }
+
+  const fit = mapView.alignToBestFitLine(photos.map((photo) => photo.gps!));
+  if (!fit) {
+    status.setHint('Could not fit a line to the selected markers.');
+    return;
+  }
+
+  // Show the fitted line as the auxiliary line so it can be reused for snapping.
+  auxiliaryLine = fit.line;
+  mapView.setAuxiliaryLine(auxiliaryLine);
+
+  const before = new Map<string, Gps>();
+  const alignedPhotos: Photo[] = [];
+  for (let i = 0; i < photos.length; i++) {
+    const photo = photos[i];
+    const aligned = fit.aligned[i];
+    if (
+      Math.abs(aligned.lat - photo.gps!.lat) < 1e-9 &&
+      Math.abs(aligned.lon - photo.gps!.lon) < 1e-9
+    ) {
+      continue;
+    }
+    before.set(photo.id, { ...photo.gps! });
+    photo.gps = aligned;
+    photo.writeError = undefined;
+    mapView.updateMarker(photo);
+    alignedPhotos.push(photo);
+  }
+
+  if (alignedPhotos.length === 0) {
+    status.setHint('The selected markers are already aligned.');
+    return;
+  }
+
+  status.setHint(null);
+  commitMove(alignedPhotos, before);
+}
+
 async function applyHistory(
   operation: MoveOperation,
   which: 'before' | 'after',
@@ -879,6 +925,19 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     if (mode === 'line') finishLineMode();
     else enterLineMode();
+    return;
+  }
+
+  if (
+    !previewPhotoId &&
+    !inField &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'l'
+  ) {
+    event.preventDefault();
+    alignSelectionToBestFitLine();
     return;
   }
 
