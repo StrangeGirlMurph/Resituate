@@ -5,7 +5,7 @@ import {
   createLayerSwitcher,
   type LayerSwitcherControl,
 } from './basemaps';
-import { crowdColor, neighborCounts } from './density';
+import { crowdColor, crowdIndicatorRadius, neighborCounts } from './density';
 import {
   alignPointsToBestFitLine,
   nearestPointOnPolyline,
@@ -31,6 +31,7 @@ export interface MapView {
   setAuxiliaryPreview(point: Gps | null): void;
   projectToAuxiliaryLine(gps: Gps): Gps | null;
   alignToBestFitLine(points: Gps[]): { aligned: Gps[]; line: Gps[] } | null;
+  toggleCrowdedness(): void;
 }
 
 const DEFAULT_CROWD_RADIUS = 3;
@@ -136,11 +137,11 @@ function createCrowdRadiusControl(
   control.onAdd = (): HTMLElement => {
     const container = L.DomUtil.create('div', 'leaflet-control crowd-radius');
     container.title =
-      'Markers are coloured by how many other photos are within this distance: blue is sparse, red is crowded.';
+      'Markers are coloured by how many other photos are within this distance: blue is sparse, red is crowded. Press C to toggle crowding colours and circles.';
 
     const label = document.createElement('label');
     const text = document.createElement('span');
-    text.textContent = 'Crowdedness radius';
+    text.innerHTML = '<u>C</u>rowdedness radius';
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -219,6 +220,8 @@ export function createMapView(container: HTMLElement): MapView {
     .scale({ position: 'bottomright', imperial: false, maxWidth: 110 })
     .addTo(map);
   baseLayers[0].layer.addTo(map);
+  const crowdPane = map.createPane('crowd');
+  crowdPane.style.zIndex = '380';
   const seriesPane = map.createPane('series');
   seriesPane.style.zIndex = '390';
   const auxiliaryPane = map.createPane('auxiliary');
@@ -246,16 +249,19 @@ export function createMapView(container: HTMLElement): MapView {
 
   const series = L.layerGroup().addTo(map);
   const layer = L.layerGroup().addTo(map);
+  const crowdLayer = L.layerGroup().addTo(map);
   const auxiliaryLine = L.layerGroup().addTo(map);
   const auxiliaryPreview = L.polyline([], AUXILIARY_PREVIEW_STYLE).addTo(map);
   let auxiliaryPoints: L.LatLng[] = [];
   let auxiliaryProjected: Point2D[] = [];
   const markers = new Map<string, L.CircleMarker>();
+  const crowdCircles = new Map<string, L.CircleMarker>();
   const photosById = new Map<string, Photo>();
   const seriesLines = new Map<string, L.Polyline>();
   let seriesFrame: number | undefined;
   let selection = new Set<string>();
   let crowdRadius = DEFAULT_CROWD_RADIUS;
+  let crowdEnabled = true;
   let neighborCountsById = new Map<string, number>();
   let densityTimer: number | undefined;
 
@@ -408,14 +414,60 @@ export function createMapView(container: HTMLElement): MapView {
     for (const [id, marker] of markers) applyMarkerStyle(id, marker);
   }
 
+  function updateCrowdIndicator(photo: Photo, count?: number): void {
+    const existing = crowdCircles.get(photo.id);
+    const neighbors = count ?? neighborCountsById.get(photo.id) ?? 0;
+    const radius = photo.gps ? crowdIndicatorRadius(neighbors) : 0;
+
+    if (!photo.gps || radius <= 0) {
+      if (existing) {
+        crowdLayer.removeLayer(existing);
+        crowdCircles.delete(photo.id);
+      }
+      return;
+    }
+
+    const color = crowdColor(neighbors);
+    const style: L.CircleMarkerOptions = {
+      radius,
+      color,
+      weight: 1,
+      opacity: 0.45,
+      fillColor: color,
+      fillOpacity: 0.28,
+      pane: 'crowd',
+      interactive: false,
+    };
+
+    if (existing) {
+      existing.setLatLng([photo.gps.lat, photo.gps.lon]);
+      existing.setStyle(style);
+      existing.setRadius(radius);
+    } else {
+      crowdCircles.set(
+        photo.id,
+        L.circleMarker([photo.gps.lat, photo.gps.lon], style).addTo(crowdLayer),
+      );
+    }
+  }
+
   function recomputeDensity(): void {
     const previousCounts = neighborCountsById;
-    const nextCounts = neighborCounts([...photosById.values()], crowdRadius);
+    let nextCounts: Map<string, number>;
+    if (crowdEnabled) {
+      nextCounts = neighborCounts([...photosById.values()], crowdRadius);
+    } else {
+      nextCounts = new Map();
+      for (const id of photosById.keys()) nextCounts.set(id, 0);
+    }
     neighborCountsById = nextCounts;
     for (const [id, count] of nextCounts) {
-      if ((previousCounts.get(id) ?? 0) === count) continue;
-      const marker = markers.get(id);
-      if (marker) applyMarkerStyle(id, marker);
+      if ((previousCounts.get(id) ?? 0) !== count) {
+        const marker = markers.get(id);
+        if (marker) applyMarkerStyle(id, marker);
+      }
+      const photo = photosById.get(id);
+      if (photo) updateCrowdIndicator(photo, count);
     }
   }
 
@@ -469,6 +521,8 @@ export function createMapView(container: HTMLElement): MapView {
     setPhotos(photos: Photo[]): void {
       layer.clearLayers();
       markers.clear();
+      crowdLayer.clearLayers();
+      crowdCircles.clear();
       photosById.clear();
       for (const photo of photos) {
         photosById.set(photo.id, photo);
@@ -491,6 +545,7 @@ export function createMapView(container: HTMLElement): MapView {
     updateMarker(photo: Photo): void {
       photosById.set(photo.id, photo);
       const marker = markers.get(photo.id);
+      updateCrowdIndicator(photo);
       if (!photo.gps) {
         if (marker) {
           layer.removeLayer(marker);
@@ -551,6 +606,12 @@ export function createMapView(container: HTMLElement): MapView {
 
     toggleBaseLayer(): void {
       layerSwitcher?.toggle();
+    },
+
+    toggleCrowdedness(): void {
+      crowdEnabled = !crowdEnabled;
+      cancelDensitySync();
+      recomputeDensity();
     },
 
     setLineMode,

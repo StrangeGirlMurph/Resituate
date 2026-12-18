@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crowdColor, neighborCounts } from '../src/density';
+import { crowdColor, crowdIndicatorRadius, neighborCounts } from '../src/density';
 import type { Photo } from '../src/types';
 
 const METERS_PER_DEGREE = 111_320;
@@ -36,6 +36,19 @@ describe('crowdColor', () => {
       expect(hues[i]).toBeGreaterThan(hues[i - 1]);
     }
     expect(hues[hues.length - 1]).toBeGreaterThan(350);
+  });
+});
+
+describe('crowdIndicatorRadius', () => {
+  it('hides isolated photos and grows with the neighbour count', () => {
+    expect(crowdIndicatorRadius(0)).toBe(0);
+    expect(crowdIndicatorRadius(-1)).toBe(0);
+
+    const radii = [1, 2, 5, 10, 50].map(crowdIndicatorRadius);
+    for (let i = 1; i < radii.length; i++) {
+      expect(radii[i]).toBeGreaterThan(radii[i - 1]);
+    }
+    expect(radii[radii.length - 1]).toBeLessThanOrEqual(28);
   });
 });
 

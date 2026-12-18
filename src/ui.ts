@@ -56,7 +56,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
       <li><strong>Review the images.</strong> The sidebar lists images without GPS data or in an unsupported format (.png, .webp, etc.). Drag an image without GPS from the sidebar onto the map to give it a location.</li>
       <li><strong>Select the photos to fix.</strong> Click a marker, or drag a window around several. Add or remove from your selection as needed.</li>
       <li><strong>Move your selection</strong> to a new location to correct for GPS drift. The whole selection moves together, and the new GPS coordinates are written to the files when you release the mouse. Undo/redo moves. Optionally use an auxiliary line to snap markers onto.</li>
-      <li><strong>Spot clusters.</strong> Markers turn from blue through purple to red where many photos are close together. Change the crowd radius at the top right to control what counts as close.</li>
+      <li><strong>Spot clusters.</strong> Markers turn from blue through purple to red where many photos are close together, with larger translucent circles around crowded spots. Change the <u>C</u>rowdedness radius at the top right to control what counts as close, or press <kbd>C</kbd> to toggle all crowding colours and circles.</li>
       <li><strong>Clean up.</strong> Delete unwanted files permanently (files are not moved to the system trash).</li>
       <li><strong>Check the result.</strong> Switch layers and zoom or pan to confirm the new positions.</li>
     </ol>
@@ -101,6 +101,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Switch between rectangle and lasso selection</td></tr>
         <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next image while previewing (follows the file names)</td></tr>
+        <tr><td><kbd>C</kbd></td><td>Toggle crowdedness colours and circles on or off</td></tr>
         <tr><td><kbd>A</kbd></td><td>Start and finish an auxiliary line. Starting a new line clears the previous one</td></tr>
         <tr><td><kbd>S</kbd></td><td>Snap the selected markers orthogonally onto the auxiliary line</td></tr>
         <tr><td><kbd>L</kbd></td><td>Align the selected markers along a best-fit line, minimizing the RMSE from the points</td></tr>
@@ -110,7 +111,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo the last GPS move</td></tr>
       </tbody>
     </table>
-    <p class="shortcut-note">An underlined letter in a button is its keyboard shortcut (for example <u>O</u>pen folder, <u>H</u>elp or La<u>y</u>ers).</p>
+    <p class="shortcut-note">An underlined letter marks its keyboard shortcut (for example <u>O</u>pen folder, <u>H</u>elp, La<u>y</u>ers or <u>C</u>rowdedness radius).</p>
 
     <h2>Browser support</h2>
     <p>

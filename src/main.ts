@@ -858,6 +858,7 @@ document.addEventListener('keydown', (event) => {
       target.tagName === 'TEXTAREA' ||
       target.tagName === 'SELECT' ||
       target.isContentEditable);
+  const inCrowdRadiusInput = !!target && target.matches('.crowd-radius input');
 
   if (event.key === 'Escape') {
     if (previewPhotoId) {
@@ -1022,6 +1023,19 @@ document.addEventListener('keydown', (event) => {
   ) {
     event.preventDefault();
     void rescan();
+    return;
+  }
+
+  if (
+    !previewPhotoId &&
+    (!inField || inCrowdRadiusInput) &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'c'
+  ) {
+    event.preventDefault();
+    mapView.toggleCrowdedness();
     return;
   }
 

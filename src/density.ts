@@ -11,6 +11,9 @@ const MAX_GRID_LATITUDE = 85;
 const BLUE_HUE = 215;
 const RED_HUE = 360;
 const CROWD_SCALE = 3;
+const INDICATOR_MIN_RADIUS = 8;
+const INDICATOR_MAX_RADIUS = 28;
+const INDICATOR_SCALE = 8;
 
 /**
  * Colour for a marker with the given number of neighbours inside the crowd
@@ -22,6 +25,17 @@ export function crowdColor(neighbors: number): string {
   const t = 1 - Math.exp(-Math.max(0, neighbors) / CROWD_SCALE);
   const hue = BLUE_HUE + (RED_HUE - BLUE_HUE) * t;
   return `hsl(${hue.toFixed(1)}, 85%, 48%)`;
+}
+
+/**
+ * Pixel radius of the optional crowd halo around a marker. Isolated photos
+ * get no halo; the radius grows with the neighbour count and approaches a cap
+ * so dense clusters remain readable.
+ */
+export function crowdIndicatorRadius(neighbors: number): number {
+  if (!(neighbors > 0)) return 0;
+  const t = 1 - Math.exp(-neighbors / INDICATOR_SCALE);
+  return INDICATOR_MIN_RADIUS + (INDICATOR_MAX_RADIUS - INDICATOR_MIN_RADIUS) * t;
 }
 
 function distanceMeters(a: Gps, b: Gps): number {
