@@ -101,8 +101,8 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Switch between rectangle and lasso selection</td></tr>
         <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next image while previewing (follows the file names)</td></tr>
-        <tr><td><kbd>L</kbd></td><td>Switch between the imagery options</td></tr>
-        <tr><td><kbd>H</kbd></td><td>Start and finish an auxiliary line. Starting a new line clears the previous one</td></tr>
+        <tr><td><kbd>Y</kbd></td><td>Switch between the imagery options</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Start and finish an auxiliary line. Starting a new line clears the previous one</td></tr>
         <tr><td><kbd>S</kbd></td><td>Snap the selected markers orthogonally onto the auxiliary line</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Close the preview, cancel a drag, finish an auxiliary line, or clear the selection</td></tr>
         <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete the selected files from disk. In a preview, delete the current image and show the next</td></tr>

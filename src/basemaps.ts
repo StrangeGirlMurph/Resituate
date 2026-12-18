@@ -144,10 +144,10 @@ export function createLayerSwitcher(
     button.type = 'button';
     button.className = 'layer-switcher-toggle';
     button.textContent = 'Layers';
-    button.title = 'Choose basemap (L)';
+    button.title = 'Choose basemap (Y)';
     button.setAttribute('aria-haspopup', 'true');
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-keyshortcuts', 'L');
+    button.setAttribute('aria-keyshortcuts', 'Y');
 
     const menu = document.createElement('div');
     menu.className = 'layer-switcher-menu';

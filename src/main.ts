@@ -638,7 +638,7 @@ function resetAuxiliaryLine(): void {
 function snapSelectionToLine(): void {
   if (mode !== 'select') return;
   if (auxiliaryLine.length < 2) {
-    status.setHint('Draw an auxiliary line first (H).');
+    status.setHint('Draw an auxiliary line first (A).');
     return;
   }
 
@@ -861,7 +861,7 @@ document.addEventListener('keydown', (event) => {
     !event.ctrlKey &&
     !event.metaKey &&
     !event.altKey &&
-    event.key.toLowerCase() === 'l'
+    event.key.toLowerCase() === 'y'
   ) {
     event.preventDefault();
     mapView.toggleBaseLayer();
@@ -874,7 +874,7 @@ document.addEventListener('keydown', (event) => {
     !event.ctrlKey &&
     !event.metaKey &&
     !event.altKey &&
-    event.key.toLowerCase() === 'h'
+    event.key.toLowerCase() === 'a'
   ) {
     event.preventDefault();
     if (mode === 'line') finishLineMode();
