@@ -96,6 +96,7 @@ export function createLanding(handlers: LandingHandlers): LandingView {
         <tr><td><kbd>Shift</kbd> + Left-click in the sidebar</td><td>Shift selects a range</td></tr>
         <tr><td><kbd>Ctrl/Cmd</kbd> + Left-click a marker</td><td>Toggle the marker in the selection</td></tr>
         <tr><td><kbd>Ctrl/Cmd</kbd> + Left-drag on the map</td><td>Toggle every marker in the drawn area</td></tr>
+        <tr><td><kbd>Shift</kbd> + Left-drag on the map</td><td>Add every marker in the drawn area to the selection</td></tr>
 
         <tr class="table-group"><th colspan="2">Keyboard</th></tr>
         <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>

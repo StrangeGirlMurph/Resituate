@@ -655,6 +655,7 @@ type InteractionState =
       kind: 'pressing-empty';
       start: L.Point;
       ctrl: boolean;
+      shift: boolean;
       x: number;
       y: number;
       pointerId: number;
@@ -664,6 +665,7 @@ type InteractionState =
       start: L.Point;
       current: L.Point;
       ctrl: boolean;
+      shift: boolean;
       tool: SelectionTool;
       points: L.Point[];
       shape: L.Rectangle | L.Polygon;
@@ -808,6 +810,7 @@ export function createInteractions(
     const point = containerPoint(container, event);
     const photo = view.hitTest(point);
     const ctrl = event.ctrlKey || event.metaKey;
+    const shift = event.shiftKey;
 
     if (photo) {
       if (ctrl) {
@@ -831,6 +834,7 @@ export function createInteractions(
       kind: 'pressing-empty',
       start: point,
       ctrl,
+      shift,
       x: event.clientX,
       y: event.clientY,
       pointerId: event.pointerId,
@@ -891,6 +895,7 @@ export function createInteractions(
         start: state.start,
         current: state.start,
         ctrl: state.ctrl,
+        shift: state.shift,
         tool,
         points: [state.start],
         shape,
@@ -936,7 +941,7 @@ export function createInteractions(
     if (state.kind === 'pressing-empty') {
       // A plain click on empty map clears the selection, matching Esc.
       // Modifier-clicks are reserved for additive selection.
-      if (!state.ctrl) options.onSetSelection([]);
+      if (!state.ctrl && !state.shift) options.onSetSelection([]);
       release(state.pointerId);
       reset();
       return;
@@ -945,6 +950,7 @@ export function createInteractions(
     if (state.kind === 'window') {
       const ids = selectionIds();
       if (state.ctrl) options.onToggleMany(ids);
+      else if (state.shift) options.onSetSelection([...options.selection(), ...ids]);
       else options.onSetSelection(ids);
       map.removeLayer(state.shape);
       release(state.pointerId);
